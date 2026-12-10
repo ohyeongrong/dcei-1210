@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121212">
+  <title>창업 지원사업 레이더</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="data/data.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/script.js" defer></script>
+  <script src="js/search.js" defer></script>
+  <script src='js/compare.js' defer></script>
+  <script src="js/dashboard.js" defer></script>
+  <script src="js/company-notes.js" defer></script>
+  <script src="js/applications.js" defer></script>
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/search.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#radar" aria-label="창업 지원사업 레이더 홈" data-view="radar">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="brand-name">startup<span>radar</span></span>
+      </a>
+      <nav class="main-tabs" aria-label="주요 화면">
+        <button class="tab-button is-active" type="button" data-view="radar">레이더</button>
+        <button class="tab-button" type="button" data-view="briefing">현황</button>
+        <button class="tab-button" type="button" id="open-compare-history">비교 이력</button>
+        <button class="tab-button" type="button" data-view="applications">신청·평가</button>
+      </nav>
+      <div class="topbar-actions">
+        <div class="header-scrap-count" aria-live="polite" aria-label="스크랩한 공고 수">
+          <span class="header-scrap-star" aria-hidden="true">★</span><span>스크랩</span><strong id="scrap-header-count">0</strong>
+        </div>
+        <div class="topbar-note"><span class="status-dot"></span> 센터 담당자용</div>
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <section id="radar-view" class="view is-visible" aria-labelledby="radar-title">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">지원사업 한눈에 보기</p>
+            <h1 id="radar-title">이번 주 레이더</h1>
+            <p class="heading-copy">입주기업과 연결할 수 있는 창업 지원사업을 살펴보세요.</p>
+            <p id="data-source-status" class="data-source-status" role="status" aria-live="polite">공고 데이터를 불러오고 있어요.</p>
+          </div>
+        </div>
+
+        <div id="status-summary" class="status-summary" aria-label="접수 상태 요약"></div>
+        <div class="search-panel">
+          <form id="keyword-form" class="keyword-form">
+            <label for="interest-input">관심 키워드</label>
+            <input id="interest-input" placeholder="예: 실증" maxlength="80" required>
+            <button>등록</button>
+            <button id="reset-personal" type="button">내 설정 초기화</button>
+          </form>
+          <div id="interest-list" class="filter-chips"></div>
+          <form id="notice-search" role="search">
+            <input id="query-input" type="search" aria-label="공고 검색어" placeholder="공고명, 키워드, 지원 내용 검색">
+            <button id="filter-toggle" type="button" aria-controls="advanced-filters" aria-expanded="false">상세 필터 <span aria-hidden="true">▾</span></button>
+            <button class="search-submit">검색</button>
+          </form>
+          <div id="advanced-filters" hidden>
+            <div id="filter-groups"></div>
+            <label>마감 기간 <select id="deadline-period"></select></label>
+            <div id="date-range" hidden>
+              <label>시작일 <input id="deadline-from" type="date"></label>
+              <label>종료일 <input id="deadline-to" type="date"></label>
+              <p id="range-error" role="status" hidden>종료일은 시작일과 같거나 그 이후여야 해요.</p>
+            </div>
+            <label class="scraps-only"><input id="only-scraps" type="checkbox"> 스크랩한 공고만 보기 <small id="only-scraps-count"></small></label>
+            <div class="filter-footer"><button id="reset-filters" type="button">초기화</button></div>
+          </div>
+        </div>
+        <div id="active-filters" class="filter-chips" aria-label="적용한 조건"></div>
+
+        <div class="section-heading result-heading">
+          <h2>지원사업 공고 <span id="result-count" aria-live="polite"></span>건</h2>
+          <div class="list-tools">
+            <span id="today-label"></span>
+            <label><input id="hide-closed" type="checkbox"> 마감 공고 숨기기</label>
+            <select id="notice-sort" aria-label="공고 정렬">
+              <option value="recent">최근 접수 시작순</option>
+              <option value="deadline">마감 임박순</option>
+              <option value="name">공고명 가나다순</option>
+            </select>
+          </div>
+        </div>
+        <p id="no-notices" hidden>조건에 맞는 공고가 없어요. 검색어나 선택한 조건을 줄여 보세요.</p>
+        <div id="notice-grid" class="notice-grid" aria-live="polite"></div>
+        <div class="prototype-note"><span aria-hidden="true">ⓘ</span> 공고와 기업은 화면 확인을 위한 가상 예시입니다.</div>
+      </section>
+
+      <section id="detail-view" class="view" aria-labelledby="detail-title" hidden>
+        <button class="back-link" type="button" data-view="radar"><span aria-hidden="true">←</span> 레이더로 돌아가기</button>
+        <div id="detail-content"></div>
+      </section>
+
+      <section id="briefing-view" class="view" aria-labelledby="briefing-title" hidden>
+        <h1 id="briefing-title">현황</h1>
+        <div class="dashboard-tabs" aria-label="현황 보기">
+          <button data-dashboard="overview" aria-pressed="true">공고 현황</button>
+          <button data-dashboard="work" aria-pressed="false">내 업무</button>
+          <button data-dashboard="week" aria-pressed="false">주간 브리핑</button>
+        </div>
+        <section id="dashboard-overview"></section>
+        <section id="dashboard-work" hidden></section>
+        <section id="dashboard-week" hidden>
+          <div class="weekly-actions">
+            <p id="briefing-week-range"></p>
+            <button id="copy-week" type="button">한 번에 복사</button>
+            <button id="print-week" type="button">인쇄</button>
+          </div>
+          <div id="weekly-content"></div>
+        </section>
+      </section>
+      <section id="applications-view" class="view" aria-labelledby="applications-title" hidden>
+        <h1 id="applications-title">신청·평가</h1>
+        <p>실습용 기업으로 진행합니다. 실제 제출서류와 개인정보는 등록하지 마세요.</p>
+        <div class="application-controls">
+          <label>공고 <select id="application-notice"></select></label>
+          <form id="application-capacity-form">
+            <label>모집 규모 <input id="application-capacity" type="number" min="1" step="1" required>곳</label>
+            <button>적용</button>
+          </form>
+        </div>
+        <p id="application-summary" aria-live="polite"></p>
+        <p id="application-storage-status" class="application-storage-status" role="status" aria-live="polite">브라우저 저장을 준비하고 있어요.</p>
+        <div class="application-table" tabindex="0" role="region" aria-label="신청 기업 평가표">
+          <table>
+            <thead><tr><th scope="col">기업</th><th scope="col">제출서류</th><th scope="col">현재 단계와 결과</th><th scope="col">단계 처리</th></tr></thead>
+            <tbody id="application-companies"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>창업 지원사업 레이더</span><span>화면 미리보기 · 가상 데이터</span></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <aside id="compare-bar" aria-label="담은 공고" inert>
+      <ul id="compare-items"></ul>
+      <div class="compare-actions">
+        <button id="open-compare" type="button">비교하기</button>
+        <button id="clear-compare" type="button">닫기</button>
+      </div>
+    </aside>
+    <dialog id="compare-dialog" aria-labelledby="compare-title">
+      <header><h2 id="compare-title">지원사업 비교</h2><button id="close-compare" type="button">닫기</button></header>
+      <div id="compare-content" tabindex="0" role="region" aria-label="공고 비교표"></div>
+    </dialog>
+    <dialog id="compare-history" aria-labelledby="compare-history-title">
+      <header><h2 id="compare-history-title">비교 이력</h2><form method="dialog"><button>닫기</button></form></header>
+      <ul id="compare-history-items"></ul>
+    </dialog>
+  </div>
+</body>
+</html>
